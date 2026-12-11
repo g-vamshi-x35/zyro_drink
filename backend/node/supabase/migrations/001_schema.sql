@@ -14,27 +14,47 @@ create table if not exists profiles (
 
 alter table profiles enable row level security;
 
+-- Admin check used by every admin policy. SECURITY DEFINER so it can read
+-- profiles without re-triggering profiles' own RLS (a policy on profiles that
+-- selects from profiles causes "infinite recursion detected in policy").
+create or replace function public.is_admin()
+returns boolean
+language sql
+stable
+security definer
+set search_path = ''
+as $$
+  select exists (
+    select 1 from public.profiles p where p.id = auth.uid() and p.role = 'admin'
+  );
+$$;
+
 create policy "profiles: read own" on profiles
   for select using (auth.uid() = id);
 
 create policy "profiles: admin reads all" on profiles
   for select using (
-    exists (select 1 from profiles p where p.id = auth.uid() and p.role = 'admin')
+    public.is_admin()
   );
 
 -- Auto-create a profile row whenever a new auth user signs up.
-create or replace function handle_new_user()
-returns trigger as $$
+create or replace function public.handle_new_user()
+returns trigger
+language plpgsql
+security definer
+set search_path = ''
+as $$
 begin
-  insert into public.profiles (id, email) values (new.id, new.email);
+  insert into public.profiles (id, email) values (new.id, new.email)
+  on conflict (id) do nothing;
   return new;
 end;
-$$ language plpgsql security definer;
+$$;
 
 drop trigger if exists on_auth_user_created on auth.users;
 create trigger on_auth_user_created
   after insert on auth.users
-  for each row execute procedure handle_new_user();
+  for each row execute procedure public.handle_new_user();
 
 -- ── products ────────────────────────────────────────────────────────────────
 create table if not exists products (
@@ -68,9 +88,9 @@ create policy "products: public reads active" on products
 
 create policy "products: admin manages all" on products
   for all using (
-    exists (select 1 from profiles p where p.id = auth.uid() and p.role = 'admin')
+    public.is_admin()
   ) with check (
-    exists (select 1 from profiles p where p.id = auth.uid() and p.role = 'admin')
+    public.is_admin()
   );
 
 -- ── customers ───────────────────────────────────────────────────────────────
@@ -92,7 +112,7 @@ create policy "customers: update own" on customers
 
 create policy "customers: admin manages all" on customers
   for all using (
-    exists (select 1 from profiles p where p.id = auth.uid() and p.role = 'admin')
+    public.is_admin()
   );
 
 -- ── orders ──────────────────────────────────────────────────────────────────
@@ -117,7 +137,7 @@ create policy "orders: read own" on orders
 
 create policy "orders: admin manages all" on orders
   for all using (
-    exists (select 1 from profiles p where p.id = auth.uid() and p.role = 'admin')
+    public.is_admin()
   );
 
 create table if not exists order_items (
@@ -138,7 +158,7 @@ create policy "order_items: read via own order" on order_items
 
 create policy "order_items: admin manages all" on order_items
   for all using (
-    exists (select 1 from profiles p where p.id = auth.uid() and p.role = 'admin')
+    public.is_admin()
   );
 
 -- ── coupons ─────────────────────────────────────────────────────────────────
@@ -159,7 +179,7 @@ alter table coupons enable row level security;
 
 create policy "coupons: admin manages all" on coupons
   for all using (
-    exists (select 1 from profiles p where p.id = auth.uid() and p.role = 'admin')
+    public.is_admin()
   );
 
 -- ── blogs ───────────────────────────────────────────────────────────────────
@@ -182,7 +202,7 @@ create policy "blogs: public reads published" on blogs
 
 create policy "blogs: admin manages all" on blogs
   for all using (
-    exists (select 1 from profiles p where p.id = auth.uid() and p.role = 'admin')
+    public.is_admin()
   );
 
 -- ── contact_messages ────────────────────────────────────────────────────────
@@ -202,12 +222,12 @@ create policy "contact_messages: anyone can submit" on contact_messages
 
 create policy "contact_messages: admin reads all" on contact_messages
   for select using (
-    exists (select 1 from profiles p where p.id = auth.uid() and p.role = 'admin')
+    public.is_admin()
   );
 
 create policy "contact_messages: admin updates all" on contact_messages
   for update using (
-    exists (select 1 from profiles p where p.id = auth.uid() and p.role = 'admin')
+    public.is_admin()
   );
 
 -- ── newsletter_subscribers ──────────────────────────────────────────────────
@@ -225,5 +245,5 @@ create policy "newsletter_subscribers: anyone can subscribe" on newsletter_subsc
 
 create policy "newsletter_subscribers: admin reads all" on newsletter_subscribers
   for select using (
-    exists (select 1 from profiles p where p.id = auth.uid() and p.role = 'admin')
+    public.is_admin()
   );
