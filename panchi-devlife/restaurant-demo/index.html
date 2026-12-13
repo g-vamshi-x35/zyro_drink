@@ -8,6 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+<link rel="icon" type="image/png" href="favicon.png" />
 <style>
   :root{
     --cream:#f1ecde; --cream2:#e8e2d0; --green:#1d433b; --green2:#2a5a4f; --lime:#dceeb0;
@@ -37,7 +38,33 @@
 
   /* NAV PILL */
   .nav{position:fixed;top:28px;left:28px;z-index:80;display:flex;align-items:center;gap:6px;background:rgba(241,246,236,.92);backdrop-filter:blur(10px);padding:6px 8px 6px 10px;box-shadow:0 2px 12px rgba(0,0,0,.06)}
-  .mark{width:30px;height:30px;background:var(--green);color:var(--lime);display:grid;place-items:center;margin-right:18px}
+  .mark{display:flex;align-items:center;gap:10px;margin-right:16px}
+  .mark img{width:42px;height:42px;border-radius:50%;box-shadow:0 0 0 2px var(--green)}
+  .mark b{font-weight:700;font-size:1rem;letter-spacing:-.02em;line-height:1}
+  .mark b small{display:block;font-size:.58rem;font-weight:600;letter-spacing:.18em;color:var(--muted);margin-top:3px}
+  .hero-logo{width:118px;height:118px;border-radius:50%;margin-bottom:22px;box-shadow:0 0 0 4px rgba(255,255,255,.9),0 18px 50px rgba(0,0,0,.45);animation:pop .9s cubic-bezier(.2,.9,.3,1.3) both}
+  @keyframes pop{from{transform:scale(.6);opacity:0}}
+  /* BRAND */
+  .brand{overflow:hidden;padding:110px 32px 20px;display:grid;grid-template-columns:.9fr 1.1fr;gap:70px;align-items:center}
+  .brand-art{position:relative;aspect-ratio:1;max-width:520px;width:100%;justify-self:center;display:grid;place-items:center;background:var(--green);border-radius:50%}
+  .brand-art::before{content:"";position:absolute;inset:-18px;border:1px dashed var(--green);border-radius:50%;opacity:.35;animation:rot 60s linear infinite}
+  @keyframes rot{to{transform:rotate(360deg)}}
+  .brand-art img{width:78%;height:78%;border-radius:50%;box-shadow:0 0 0 6px var(--lime),0 30px 60px rgba(0,0,0,.35)}
+  .brand-art .sticker{position:absolute;right:-6px;bottom:12%;background:var(--lime);color:var(--green);font-weight:600;font-size:.82rem;text-transform:uppercase;padding:12px 16px;transform:rotate(-6deg);box-shadow:0 10px 24px rgba(0,0,0,.15)}
+  .brand .label{color:var(--muted)}
+  .brand h2{margin:12px 0 18px}
+  .brand p{color:var(--muted);font-size:1.02rem;max-width:520px;margin-bottom:14px}
+  .tagline{display:inline-block;margin:14px 0 26px;background:var(--green);color:var(--lime);font-size:clamp(1.3rem,2.4vw,1.8rem);font-weight:500;letter-spacing:-.02em;padding:14px 22px}
+  .values{display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid var(--line)}
+  .values div{padding:16px 12px 0 0}
+  .values b{display:block;font-size:1.05rem;font-weight:600}
+  .values span{font-size:.85rem;color:var(--muted)}
+  .swatches{display:flex;gap:8px;margin-top:26px;align-items:center;font-size:.72rem;font-weight:600;text-transform:uppercase;color:var(--muted)}
+  .swatches i{width:22px;height:22px;border-radius:50%;display:inline-block;border:1px solid var(--line)}
+  @media (max-width:900px){.brand{grid-template-columns:1fr;gap:50px;padding:80px 26px 10px}.brand-art .sticker{right:0;font-size:.7rem}.tagline{font-size:1.15rem}.values{grid-template-columns:1fr 1fr}.brand-art{max-width:340px}}
+  .flogo{display:flex;align-items:center;gap:22px;margin-top:60px}
+  .flogo img{width:clamp(70px,10vw,130px);height:auto;aspect-ratio:1;border-radius:50%;box-shadow:0 0 0 4px var(--lime)}
+  .flogo .wordmark{margin-top:0}
   .nav a.l{font-size:.8rem;font-weight:600;padding:8px 8px}
   .nav a.l:hover{opacity:.6}
   .cartbtn{display:flex;align-items:center;gap:8px;background:var(--green);color:var(--lime);border:0;height:32px;padding:0 12px;font:600 .78rem Inter;cursor:pointer;margin-left:6px}
@@ -210,10 +237,11 @@
 
 <nav class="nav">
   <a href="#top" class="mark" aria-label="Mr. Smile home">
-    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M7 14c1.3 1.8 3 2.7 5 2.7s3.7-.9 5-2.7"/><path d="M8.5 8.5v1.5M15.5 8.5v1.5"/></svg>
+    <img src="logo.png" alt="Mr. Smile logo" /><b>Mr. Smile<small>RESTAURANT</small></b>
   </a>
   <a class="l" href="#menu">Menu</a>
   <a class="l hide" href="#how">Order</a>
+  <a class="l hide" href="#brand">About</a>
   <a class="l hide" href="#visit">Visit</a>
   <button class="cartbtn" id="openCart">Bag <b id="cartCount">0</b></button>
 </nav>
@@ -222,6 +250,7 @@
   <div class="ph left"><img data-src="1414235077428-338989a2e8c0" data-w="1400" alt="Guests dining" /></div>
   <div class="ph"><img data-src="1563379091339-03b21ab4a4f8" data-w="1400" alt="Chicken dum biryani" /></div>
   <div class="hero-text">
+    <img class="hero-logo" src="logo.png" alt="Mr. Smile Restaurant logo" />
     <h1>Good food,<br />good mood, every day.</h1>
     <p>Dum biryani, butter masalas, morning tiffin and coastal prawns, cooked fresh at Mr. Smile.</p>
     <div class="acts">
@@ -233,6 +262,27 @@
 </header>
 
 <div class="marquee" aria-hidden="true"><div id="mq"></div></div>
+
+<section class="brand" id="brand">
+  <div class="brand-art rv">
+    <img src="logo.png" alt="Mr. Smile Restaurant logo" />
+    <span class="sticker">Made with love · served with a smile</span>
+  </div>
+  <div class="rv">
+    <span class="label">Our brand</span>
+    <h2 class="big">Meet Mr. Smile.</h2>
+    <p>Our chef mascot says it all: a big smile, a full kitchen and food made with love. Mr. Smile is a family restaurant serving breakfast tiffin, home-style curries, Indo-Chinese favourites, biryani and coastal seafood, all under one roof.</p>
+    <p>Every plate is cooked fresh, priced honestly and served the way we'd serve our own family.</p>
+    <div class="tagline">“Good Food… Good Mood!”</div>
+    <div class="values">
+      <div><b>Fresh</b><span>Cooked to order</span></div>
+      <div><b>Honest</b><span>Dishes from ₹20</span></div>
+      <div><b>Family</b><span>Veg &amp; non-veg</span></div>
+      <div><b>Friendly</b><span>Always a smile</span></div>
+    </div>
+    <div class="swatches">Brand colours <i style="background:#1d433b"></i><i style="background:#dceeb0"></i><i style="background:#f1ecde"></i><i style="background:#c8742b"></i></div>
+  </div>
+</section>
 
 <section class="picker" id="dishes">
   <div class="left rv">
@@ -300,7 +350,7 @@
     <div><a href="tel:+919114444669">Call us</a><a href="https://wa.me/919439668209" target="_blank">WhatsApp</a><a href="#visit">Visit</a></div>
     <div class="nl"><h3>Good food, good mood.</h3><p class="note">Fresh every day, from the first idli to the last biryani.</p></div>
   </div>
-  <div class="wordmark">Mr. Smile</div>
+  <div class="flogo"><img src="logo.png" alt="Mr. Smile logo" /><div class="wordmark">Mr. Smile</div></div>
   <div class="fbottom"><span>© <span id="yr"></span> Mr. Smile Restaurant</span><span>Demo by Panchi DevLife</span></div>
 </footer>
 
